@@ -239,6 +239,10 @@ describe('renderSwarlipi — meend and ghaseet', () => {
       ['sqem', 'qsme'],
       ['sqre', 'qsre'],
       ['sq;em', 'qs;me'],
+      ['sq', 'qs'],
+      ['re', 'er'],
+      ['q{m}s', '{m}sq'],
+      ['eqg', 'geq'],
     ] as const) {
       expect(shape(trailing)).toBe(shape(leading));
     }
@@ -287,18 +291,6 @@ describe('renderSwarlipi — meend and ghaseet', () => {
       const html = renderSwarlipi(notes, 'punjabi');
       expect(html.match(/sl-mz/g)).toHaveLength(2);
       expect(html.match(/sl-meend/g)).toHaveLength(1);
-    }
-  });
-
-  it('renders every spelling of one glide the same', () => {
-    for (const [a, b] of [
-      ['sq', 'qs'],
-      ['re', 'er'],
-      ['sqem', 'qsme'],
-      ['q{m}s', '{m}sq'],
-      ['eqg', 'geq'],
-    ] as const) {
-      expect(shape(a)).toBe(shape(b));
     }
   });
 
