@@ -1,5 +1,5 @@
 /**
- * Swarlipi — fontless Bhatkhande notation renderer (issue #310 alternate route).
+ * Swarlipi — fontless Bhatkhande notation renderer.
  *
  * Framework-agnostic: turns an internal notation string into an HTML string
  * (SSR-safe, no DOM access; text tokens are escaped, so untrusted input is
