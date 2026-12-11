@@ -13,6 +13,7 @@ Thanks for helping. Two things about this repository first:
 ## Before opening a pull request
 
 - `pnpm install`, then `pnpm test`, `pnpm typecheck` and `pnpm docs:build` pass.
+  The test runner (Vitest 5) needs Node 22.12 or newer.
 - The rendered markup and the class names in `src/index.css` are public API
   (see the top of `CHANGELOG.md`). A change that could break a consumer's CSS
   needs an entry there under "Unreleased".
