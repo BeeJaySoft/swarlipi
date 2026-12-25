@@ -236,13 +236,22 @@ describe('planBridges', () => {
     expect(plan([{ from: 1, to: 0 }], twoBeats)).toEqual([]);
   });
 
-  it('bridges the fragments that ARE on the page when a span runs off the end', () => {
-    // a trimmed view (the app renders a section prefix) can hold the opener and
-    // some middles but not the closer: draw what is there rather than nothing
+  it('runs on to the edge when the closer is not on this sheet', () => {
+    // one row shown at a time, or a section prefix: the glide carries on
     const bars = plan([{ from: 0, to: 9 }], twoBeats);
-    expect(bars).toHaveLength(1);
-    expect(bars[0]!.startAnchor).toBe('--z-0-0');
-    expect(bars[0]!.endAnchor).toBe('--z-1-0');
+    expect(bars.map((b) => [b.startAnchor, b.endAnchor])).toEqual([
+      ['--z-0-0', '--z-1-0'],
+      ['--z-1-0', null],
+    ]);
+    expect(bars[1]!.leftPct + bars[1]!.widthPct).toBeCloseTo(100, 6);
+  });
+
+  it('comes in from the edge when the opener is not on this sheet', () => {
+    const [bar, ...rest] = plan([{ from: 0, to: 1 }], { 1: beat(1) });
+    expect(rest).toEqual([]);
+    expect(bar!.startAnchor).toBeNull();
+    expect(bar!.endAnchor).toBe('--z-1-0');
+    expect(bar!.leftPct).toBe(0);
   });
 
   it('draws nothing when the container has not been laid out', () => {
@@ -257,8 +266,8 @@ describe('planBridges', () => {
     expect(bars).toEqual([]);
   });
 
-  it('skips a span with fewer than two fragments on the page', () => {
-    expect(plan([{ from: 0, to: 1 }], { 0: beat(0) })).toEqual([]);
+  it('draws nothing to a beat that is on the sheet with no fragment', () => {
+    expect(plan([{ from: 0, to: 1 }], { 0: beat(0), 1: [] })).toEqual([]);
     expect(plan([{ from: 0, to: 1 }], {})).toEqual([]);
   });
 

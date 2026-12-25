@@ -1,0 +1,45 @@
+/**
+ * Mukta instead of Noto. Import it after `swarlipi/style.css`:
+ *
+ *   import 'swarlipi/style.css';
+ *   import 'swarlipi/mukta.css';
+ *
+ * As there, the fonts are not fetched here: load Mukta Mahee (Gurmukhi and
+ * Latin) and Mukta (Devanagari) at weights 500 and 700. Bengali and Gujarati
+ * stay on Noto.
+ *
+ * Measured on the Medium weight with `scripts/calibrate.py --font <file>`.
+ * --sl-scale makes the letters as tall as Noto's, and --sl-kan-re is a browser
+ * measurement: it keeps a kan as clear of रे as of any other letter.
+ */
+.sl-wrap.sl-gurmukhi {
+  --font-sl: 'Mukta Mahee', 'Noto Sans Gurmukhi', sans-serif;
+  --sl-scale: 1.06;
+  --sl-dot-a-top: -0.281em;
+  --sl-baseline: 0.799em;
+  --sl-mat-dot: 35%;
+  --sl-track: 0.085em;
+}
+.sl-wrap.sl-devanagari {
+  --font-sl: Mukta, 'Noto Sans Devanagari', sans-serif;
+  --sl-dot-a-top: -0.34em;
+  --sl-baseline: 0.799em;
+  --sl-mat-dot: 34.2%;
+  --sl-track: 0.06em;
+  --sl-kan-re: 0.2em;
+}
+.sl-wrap.sl-latin {
+  --font-sl: 'Mukta Mahee', Mukta, 'Noto Sans', sans-serif;
+  --sl-scale: 1.12;
+  --sl-dot-a-top: -0.329em;
+  --sl-baseline: 0.799em;
+}
+.sl-wrap:is(.sl-gurmukhi, .sl-latin) {
+  /* The line stays 1.9 of the host's size, not of the scaled letters. */
+  line-height: calc(1.9 / var(--sl-scale));
+}
+/* Mukta's dash is thinner than its letters and sits below their middle. */
+.sl-wrap:is(.sl-gurmukhi, .sl-devanagari, .sl-latin) .sl-dash {
+  top: -0.07em;
+  -webkit-text-stroke-width: 0.022em;
+}

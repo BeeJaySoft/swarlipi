@@ -141,9 +141,10 @@ grid, a worker, a test.
 `zonesAt(beatIndex)` returns that beat's fragments in document order, each as
 `{ name, rect, cellRect, slabRatio }`: the anchor name you assigned, the
 fragment's own box, its beat cell's box (x is decomposed against the centre)
-and the ink fraction. Return `undefined` (or `[]`) for a beat that is not
-rendered — a span running past the rendered window still bridges the fragments
-that are present, which is what a trimmed view needs.
+and the ink fraction. Return `undefined` for a beat that is not in the
+container: a span that starts or ends there runs to the container's edge, which
+is what a view of one row at a time needs. Return `[]` for a beat that is there
+but draws no fragment.
 
 It returns no bars when `containerRect.width` is 0, since an unlaid-out
 container reports every rectangle as 0 and there is nothing to measure against;

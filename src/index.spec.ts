@@ -104,6 +104,17 @@ describe('renderSwarlipi — letters and marks', () => {
       expect(hasClass(renderSwarlipi('ru', lang), 'sl-matp')).toBe(false);
   });
 
+  it('tags a Re with a matra above it, which a kan before it has to clear', () => {
+    for (const [lang, above] of [
+      ['gurmukhi', true],
+      ['devanagari', true],
+      ['gujarati', true],
+      ['bengali', false],
+      ['latin', false],
+    ] as [SwarlipiScript, boolean][])
+      expect(hasClass(renderSwarlipi('{g}r', lang), 'sl-mata')).toBe(above);
+  });
+
   it('accepts the original language ids as aliases for their scripts', () => {
     // The app passes these straight from a cookie, so they must resolve BEFORE
     // the table lookup — an unresolved id would silently render Latin.

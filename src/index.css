@@ -205,7 +205,7 @@
 .sl-wrap .sl-bol + .sl-meend,
 .sl-wrap .sl-meend + .sl-bol,
 .sl-wrap .sl-meend + .sl-meend {
-  margin-left: 0.05em;
+  margin-left: var(--sl-track, 0.05em);
 }
 /* Komal's underline, drawn so it can be INSET. As a text-decoration it always
    spanned the note's whole inline box — overshooting the letter's ink, and
@@ -392,6 +392,17 @@
 .sl-wrap .sl-kan:first-child {
   margin-left: 0;
 }
+/* Re's matra (रे) rises beside the kan, not under it, so a face whose matra
+   reaches further left needs more room there. Matched through the arc and
+   glide wrappers a kan may sit before. */
+.sl-wrap
+  .sl-kan:has(
+    + .sl-mata,
+    + * > .sl-mata:first-child,
+    + * > * > .sl-mata:first-child
+  ) {
+  margin-right: var(--sl-kan-re, 0.02em);
+}
 .sl-wrap .sl-ch {
   position: relative;
   display: inline-block;
@@ -522,8 +533,10 @@
     /* The box is the WHOLE mark zone; the svg's rect draws the band inside it.
        Scaling the box down to the band instead let the browser round it
        differently from the fragment bars, leaving the pieces a quarter of a
-       device pixel thicker than the bridge between them. */
-    height: anchor-size(var(--sl-t) height) !important;
+       device pixel thicker than the bridge between them. A re-rendered beat
+       drops its names until the next measure: 0px draws nothing meanwhile,
+       where `auto` drew a 300px block. */
+    height: anchor-size(var(--sl-t) height, 0px) !important;
   }
   /* Start pinned to a zone's right edge; row-wrap first pieces (no end
      anchor) run to the container edge instead. */

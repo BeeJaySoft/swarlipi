@@ -6,6 +6,32 @@ API, so a change to either that breaks a consumer's CSS is a breaking change.
 
 ## Unreleased
 
+## 0.4.0
+
+### Added
+
+- **`swarlipi/mukta.css`** sets the notation in Mukta instead of Noto: Mukta
+  Mahee for Gurmukhi and Latin, Mukta for Devanagari. Import it after
+  `style.css` and load the faces yourself. Letters, dots, lines and kans keep
+  the size and the room they have in Noto. Nothing changes without it.
+- `--sl-track`, the space between two letters of a beat, and `--sl-kan-re`, the
+  space between a kan and a Re whose matra reaches towards it. A Re with a matra
+  above it carries the class `sl-mata`.
+- `calibrate.py --font <file>` measures any face, not only the pinned Noto ones,
+  and prints the letter spacing it needs.
+
+### Changed
+
+- A glide whose other end is not in the container runs to the container's edge,
+  as it does at a row wrap. `zonesAt` returns `undefined` for such a beat and
+  `[]` for one that is there without a fragment; the two used to mean the same.
+
+### Fixed
+
+- A bar whose anchor names were dropped by a re-render draws nothing until the
+  next measure, not a 300px block.
+- The docs gave `--sl-scale` a default of `1.08`; it is `1`.
+
 ## 0.3.0
 
 ### Breaking

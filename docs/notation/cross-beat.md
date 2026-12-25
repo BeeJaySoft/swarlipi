@@ -26,5 +26,6 @@ on that beat and must read as two unbroken lines.
 `measureBridges` runs a bar from the right edge of each zone to the left edge
 of the next along the span, at the zone's height, with the band's thickness
 from `MEEND_BAR_RATIO`, and anchor-pins it to both zones so print re-derives
-the geometry. The [Integration](/guide/integration#cross-beat-glides) page
-shows the call.
+the geometry. A glide that wraps, or whose other end is not on the sheet, runs
+to the container's edge. The [Integration](/guide/integration#cross-beat-glides)
+page shows the call.

@@ -73,6 +73,18 @@ The mark geometry was calibrated against the Noto faces. Another face will
 place its letters differently, so check the dot lines and the tivra bar
 against it before shipping.
 
+### Mukta
+
+Mukta comes ready-made. Import its settings after the stylesheet:
+
+```ts
+import 'swarlipi/style.css';
+import 'swarlipi/mukta.css';
+```
+
+and load **Mukta Mahee** (Gurmukhi and Latin) and **Mukta** (Devanagari) at
+weights 500 and 700. Bengali and Gujarati stay on Noto.
+
 ### Other faces
 
 Any face works, but the marks are placed against the em box while the letters
@@ -96,7 +108,12 @@ the dot line on their own.
 Both are derivable from font metrics rather than measured by eye — this repo's
 `packages/swarlipi/scripts/calibrate.py` reads them out of the font files and
 `--check`s them against the stylesheet, which is how the shipped numbers are
-kept honest across Noto releases.
+kept honest across Noto releases. `--font <file>` measures any other face with
+the same code.
+
+Where a script hangs its letters from a headline, look at the space between two
+letters of a beat as well: `--sl-track` adds to it, and a face whose headlines
+run wider than Noto's needs more.
 
 **Baloo** as a worked example — rounded, and one of the two families covering
 the Indic scripts with a weight axis (values below were derived for Gurmukhi,
@@ -120,15 +137,15 @@ with `--sl-dot-a-top` of `-0.298em`, `-0.275em` and `-0.298em`, and
 
 Check the dot lines and the tivra bar on your own pages before shipping either.
 And not every suggestion covers the scripts at all: Inter, Plus Jakarta Sans and
-JetBrains Mono carry no Indic, while Mukta, Modak and Rozha One are
-Devanagari-only with static weights, so `.sl-bold` would be synthesised.
+JetBrains Mono carry no Indic, while Modak and Rozha One come in one weight, so
+`.sl-bold` would be synthesised.
 
 ## Size and weight
 
-`.sl-wrap` sets `font-size: calc(1em * var(--sl-scale))`. `--sl-scale` is the
-optical bump over the surrounding text (default `1.08`), because notation set
-at exactly body size reads small. Size the element around the wrapper, or
-multiply `--sl-scale` back in if you override the wrapper's font-size.
+`.sl-wrap` sets `font-size: calc(1em * var(--sl-scale))`. `--sl-scale` sizes the
+letters against the surrounding text (default `1`). Size the element around the
+wrapper, or multiply `--sl-scale` back in if you override the wrapper's
+font-size.
 
 Normal weight is 500. Add `.sl-bold` to the wrapper for 700.
 

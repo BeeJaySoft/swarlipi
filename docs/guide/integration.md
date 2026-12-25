@@ -5,19 +5,21 @@ beat lands on the page, is the host's work. This page is the contract.
 
 ## The stylesheet's hooks
 
-| Hook             | Meaning                                                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `.sl-wrap`       | Wrapper. `font-size: calc(1em * var(--sl-scale))`, `line-height: 1.9`.                                                              |
-| `--sl-scale`     | Optical bump over surrounding text (default `1.08`). Multiply it back in if you override the wrapper's font-size.                   |
-| `.sl-bold`       | Bold weight (700). Normal weight is 500.                                                                                            |
-| `--font-sl`      | Letter face per script. Defaults to the Noto Sans script faces; the CSS does not fetch fonts.                                       |
-| `.sl-n`          | A note. `noteClass` (below) adds to it.                                                                                             |
-| `.sl-mz`         | Meend and ghaseet mark zones (`.sl-mz-g` for ghaseet). A cross-beat span is bridged between consecutive zones by `swarlipi/bridge`. |
-| `[data-sl-bar]`  | A bridging bar. Positioned by the stylesheet: absolute, and anchor-pinned to its zones where the engine supports anchors.           |
-| `--sl-mz-h`      | Mark-zone height (`0.34em`). `--sl-bar` multiplies it, so `.sl-mz` must keep taking its height from this variable.                  |
-| `--sl-bar-ratio` | Fraction of the zone its bar fills. Mirrors `MEEND_BAR_RATIO`; a test fails if the two drift. Use it, do not re-derive it.          |
-| `--sl-bar`       | Resulting stroke weight, and the width of the ghaseet bracket's legs.                                                               |
-| `--sl-mbr-leg`   | Ghaseet bracket leg length below the bar.                                                                                           |
+| Hook             | Meaning                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `.sl-wrap`       | Wrapper. `font-size: calc(1em * var(--sl-scale))`, `line-height: 1.9`.                                                                |
+| `--sl-scale`     | Optical bump over surrounding text (default `1`). Multiply it back in if you override the wrapper's font-size.                        |
+| `.sl-bold`       | Bold weight (700). Normal weight is 500.                                                                                              |
+| `--font-sl`      | Letter face per script. Defaults to the Noto Sans script faces; the CSS does not fetch fonts. `swarlipi/mukta.css` switches to Mukta. |
+| `--sl-track`     | Space added between two letters of a beat (default `0.05em`).                                                                         |
+| `--sl-kan-re`    | Space between a kan and a Re whose matra reaches towards it (default `0.02em`).                                                       |
+| `.sl-n`          | A note. `noteClass` (below) adds to it.                                                                                               |
+| `.sl-mz`         | Meend and ghaseet mark zones (`.sl-mz-g` for ghaseet). A cross-beat span is bridged between consecutive zones by `swarlipi/bridge`.   |
+| `[data-sl-bar]`  | A bridging bar. Positioned by the stylesheet: absolute, and anchor-pinned to its zones where the engine supports anchors.             |
+| `--sl-mz-h`      | Mark-zone height (`0.34em`). `--sl-bar` multiplies it, so `.sl-mz` must keep taking its height from this variable.                    |
+| `--sl-bar-ratio` | Fraction of the zone its bar fills. Mirrors `MEEND_BAR_RATIO`; a test fails if the two drift. Use it, do not re-derive it.            |
+| `--sl-bar`       | Resulting stroke weight, and the width of the ghaseet bracket's legs.                                                                 |
+| `--sl-mbr-leg`   | Ghaseet bracket leg length below the bar.                                                                                             |
 
 **Derived, do not set:** `--sl-mbr-top` follows the script's dot line minus
 the W tick's reach. Every meend sits at one height per script, ticked or not,
@@ -60,9 +62,12 @@ natural width to its font-size are fixed once the fonts are loaded, the host
 can measure them once and let CSS resolve the size from the column width with
 container-query units, so the same rule serves screen and print. Keep
 `.sl-wrap` on an inner element so the outer line holds the baseline for a
-shrunk run. The notation app condenses along the Noto width axis before it
-shrinks, and makes the beats a cross-beat glide joins agree on one size, as a
-ratio, so the agreement survives print laying the cells out narrower.
+shrunk run. The notation app squeezes a run sideways to 85% with `scale` before
+it shrinks, because height is what the eye reads as size. The beats a
+cross-beat glide joins only shrink, all to one size: their bars are CSS
+anchors, and older engines place an anchor as if its element had no transform.
+The size is agreed as a ratio, so it survives print laying the cells out
+narrower.
 
 ## Cross-beat glides
 

@@ -80,7 +80,8 @@ export interface BridgeZone {
 export interface PlanBridgesInput {
   /** The box the bars are positioned in. */
   containerRect: BridgeRect;
-  /** The fragments in a beat, in document order, or none. */
+  /** The fragments in a beat, in document order. Nothing for a beat that is
+      not in the container: a glide with an end there runs to the edge. */
   zonesAt: (beatIndex: number) => ReadonlyArray<BridgeZone> | undefined;
   spans: ReadonlyArray<BridgeSpan>;
 }
@@ -175,8 +176,34 @@ export function planBridges({
     });
   };
 
-  const zonesOf = (beatIndex: number): ReadonlyArray<BridgeZone> =>
-    zonesAt(beatIndex) ?? [];
+  const topOf = (zone: BridgeZone) => zone.rect.top - containerRect.top;
+  const between = (a: BridgeZone, b: BridgeZone) =>
+    pushBar(
+      anchorOf(a, a.rect.right),
+      anchorOf(b, b.rect.left),
+      topOf(a),
+      a,
+      a,
+      b
+    );
+  const toRightEdge = (zone: BridgeZone) =>
+    pushBar(
+      anchorOf(zone, zone.rect.right),
+      { pct: 100, px: 0 },
+      topOf(zone),
+      zone,
+      zone,
+      null
+    );
+  const fromLeftEdge = (zone: BridgeZone) =>
+    pushBar(
+      { pct: 0, px: 0 },
+      anchorOf(zone, zone.rect.left),
+      topOf(zone),
+      zone,
+      null,
+      zone
+    );
 
   for (const span of spans) {
     if (span.to <= span.from) continue; // in-beat pairs draw themselves
@@ -186,44 +213,29 @@ export function planBridges({
     // FIRST zone (its closer piece leads the beat). Bridging consecutive
     // pairs handles any number of row wraps.
     const chain: BridgeZone[] = [];
-    const fromZones = zonesOf(span.from);
-    if (fromZones.length) chain.push(fromZones[fromZones.length - 1]!);
-    for (let m = span.from + 1; m < span.to; m++) chain.push(...zonesOf(m));
-    const toZones = zonesOf(span.to);
-    if (toZones.length) chain.push(toZones[0]!);
-    if (chain.length < 2) continue;
+    const fromZones = zonesAt(span.from);
+    if (fromZones?.length) chain.push(fromZones[fromZones.length - 1]!);
+    for (let m = span.from + 1; m < span.to; m++) {
+      chain.push(...(zonesAt(m) ?? []));
+    }
+    const toZones = zonesAt(span.to);
+    if (toZones?.length) chain.push(toZones[0]!);
+    if (!chain.length) continue;
 
+    if (!fromZones) fromLeftEdge(chain[0]!);
     for (let k = 0; k < chain.length - 1; k++) {
-      const za = chain[k]!;
-      const zb = chain[k + 1]!;
-      const a = za.rect;
-      const b = zb.rect;
-      const start = anchorOf(za, a.right);
-      const end = anchorOf(zb, b.left);
+      const a = chain[k]!;
+      const b = chain[k + 1]!;
       // Row test against the line advance, not the mark height: anything
       // under half a line apart is the same row.
-      const sameRow = Math.abs(a.top - b.top) < a.height * 2;
-      if (sameRow) {
-        pushBar(start, end, a.top - containerRect.top, za, za, zb);
+      if (Math.abs(a.rect.top - b.rect.top) < a.rect.height * 2) {
+        between(a, b);
       } else {
-        pushBar(
-          start,
-          { pct: 100, px: 0 },
-          a.top - containerRect.top,
-          za,
-          za,
-          null
-        );
-        pushBar(
-          { pct: 0, px: 0 },
-          end,
-          b.top - containerRect.top,
-          zb,
-          null,
-          zb
-        );
+        toRightEdge(a);
+        fromLeftEdge(b);
       }
     }
+    if (!toZones) toRightEdge(chain[chain.length - 1]!);
   }
   return bars;
 }
@@ -240,9 +252,9 @@ export function measureBridges({
   spans,
   anchorPrefix,
 }: MeasureBridgesOptions): BridgeBar[] {
-  const zonesAt = (beatIndex: number): BridgeZone[] => {
+  const zonesAt = (beatIndex: number): BridgeZone[] | undefined => {
     const cell = cellAt(beatIndex);
-    if (!cell) return [];
+    if (!cell) return undefined;
     const cellRect = cell.getBoundingClientRect();
     return [...cell.querySelectorAll<HTMLElement>(BRIDGE_ZONE_SELECTOR)].map(
       (el, zi) => {

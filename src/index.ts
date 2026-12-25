@@ -149,6 +149,8 @@ const PREBASE_MATRA =
  * is why those two need no shift at all.
  */
 const SPACING_MATRA = /\p{Mc}/u;
+/** A sign drawn above its letter, adding no advance (ਰੇ, रे). */
+const ABOVE_MATRA = /\p{Mn}/u;
 
 const BOLS = tables.bols as Record<SwarlipiScript, Record<string, string>>;
 /**
@@ -278,7 +280,7 @@ function noteHtml(
   if (octave) marks += octaveMarks(octave);
 
   const extra = ctx.noteClass?.(swara, octave);
-  const cls = `sl-n${isKomal ? ' sl-komal' : ''}${hasTrailingMatra ? ' sl-mat' : ''}${hasLeadingMatra ? ' sl-matp' : ''}${extra ? ` ${extra}` : ''}`;
+  const cls = `sl-n${isKomal ? ' sl-komal' : ''}${hasTrailingMatra ? ' sl-mat' : ''}${hasLeadingMatra ? ' sl-matp' : ''}${ABOVE_MATRA.test(letter) ? ' sl-mata' : ''}${extra ? ` ${extra}` : ''}`;
   return `<span class="${cls}"${attrs}>${letter}${marks}</span>`;
 }
 

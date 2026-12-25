@@ -14,6 +14,8 @@ and no browser in the loop. Run `--check` to compare the CSS against the fonts.
 
   python3 scripts/calibrate.py                 # print a CSS block per script
   python3 scripts/calibrate.py --check         # diff CSS against the fonts
+  python3 scripts/calibrate.py --scripts gurmukhi --font MuktaMahee-Medium.ttf
+                                               # measure another face
 
 `--check` allows 0.015em of drift by design, because the shipped values are the
 analytic ones plus a deliberate sub-pixel nudge: the dot lines were set for >=1px
@@ -59,6 +61,7 @@ DOT_H = 0.15  # a taar/mandra dot's own height, em
 DOT_CLEARANCE = 0.075  # gap between the tallest letter ink and the dot, em
 BAR_GAP = 0.028  # gap between Ma's ink and the tivra bar above it, em
 DOT_OVER_BAR = 0.06  # gap between the tivra bar and the dot line, em
+LETTER_GAP = 0.035  # gap between two letters of a beat, headline to headline, em
 # The bar's height, mirroring --sl-tivra-h in index.css. Anything unlisted uses
 # the file's 0.26em default.
 TIVRA_H = {"bengali": 0.2}
@@ -133,6 +136,22 @@ def ink_top(font: TTFont, text: str) -> float:
 def advances(font: TTFont, text: str) -> list[int]:
     cmap, hmtx = font.getBestCmap(), font["hmtx"]
     return [hmtx[cmap[ord(c)]][0] for c in text if cmap.get(ord(c))]
+
+
+def tightest_pair(font: TTFont, letters: dict[str, str]) -> float:
+    """Side bearing between the two closest letters, in em. Negative where the
+    headlines overlap, as they do to join in running text."""
+    cmap, gs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
+    left, right = [], []
+    for text in letters.values():
+        # Signs with no advance hang over their letter and join nothing.
+        names = [n for c in text if (n := cmap.get(ord(c))) and hmtx[n][0]]
+        for name, sides in ((names[0], left), (names[-1], right)):
+            pen = BoundsPen(gs)
+            gs[name].draw(pen)
+            x_min, _, x_max, _ = pen.bounds
+            sides.append(x_min if sides is left else hmtx[name][0] - x_max)
+    return (min(left) + min(right)) / font["head"].unitsPerEm
 
 
 def calibrate(font: TTFont, letters: dict[str, str], script: str) -> dict[str, float]:
@@ -224,6 +243,10 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="diff CSS against fonts")
     ap.add_argument("--scripts", default=",".join(FACE))
     ap.add_argument(
+        "--font",
+        help="measure this file, not the pinned Noto faces (path#index in a .ttc)",
+    )
+    ap.add_argument(
         "--tol",
         type=float,
         default=0.015,
@@ -242,14 +265,20 @@ def main() -> int:
         if not face or script not in tables:
             print(f"  skip {script}: no face or no letter table", file=sys.stderr)
             continue
-        _, fam, _ = bf.NOTO[face]
-        font = instantiateVariableFont(
-            bf.load_variable(bf.fetch(cache, face), fam, "full"),
-            {"wght": WEIGHT},
-            inplace=False,
-            updateFontNames=False,
-        )
+        if args.font:
+            path, _, index = args.font.partition("#")
+            font = TTFont(path, fontNumber=int(index or 0))
+        else:
+            _, fam, _ = bf.NOTO[face]
+            font = bf.load_variable(bf.fetch(cache, face), fam, "full")
+        if "fvar" in font:
+            font = instantiateVariableFont(
+                font, {"wght": WEIGHT}, inplace=False, updateFontNames=False
+            )
         results[script] = calibrate(font, tables[script], script)
+        # Only letters hung from a headline join up when they sit too close.
+        if script in ("gurmukhi", "devanagari", "bengali"):
+            results[script]["track"] = LETTER_GAP - tightest_pair(font, tables[script])
 
     label = {
         "baseline": "--sl-baseline",
@@ -292,6 +321,8 @@ def main() -> int:
                 print(f"  --sl-mat-dot: {r['mat_dot']:.1f}%;")
             if "matp_dot" in r:
                 print(f"  --sl-matp-dot: {r['matp_dot']:.1f}%;")
+            if "track" in r:
+                print(f"  --sl-track: {r['track']:.3f}em;")
             print("}")
 
     if args.check and drift:
